@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>选择主合照 - 邵翔&周钰瑶婚礼请柬</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Serif SC", serif;
+    background: #F8F5F0;
+    color: #2C2C2C;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .header { text-align: center; margin-bottom: 40px; }
+  .header h1 { font-size: 28px; font-weight: 300; color: #C9A96E; letter-spacing: 4px; margin-bottom: 12px; }
+  .header p { font-size: 14px; color: #6B6B6B; }
+  .badge { display: inline-block; padding: 4px 12px; border: 1px solid #C9A96E; color: #C9A96E; font-size: 12px; letter-spacing: 2px; margin-bottom: 20px; }
+  .section-title {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 300;
+    color: #2C2C2C;
+    margin: 40px 0 20px;
+    letter-spacing: 2px;
+  }
+  .section-title::before, .section-title::after {
+    content: "—";
+    color: #C9A96E;
+    margin: 0 12px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .card {
+    position: relative;
+    background: #fff;
+    border: 2px solid transparent;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    aspect-ratio: 3/4;
+  }
+  .card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+  .card:hover {
+    border-color: #C9A96E;
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(201, 169, 110, 0.2);
+  }
+  .card:hover img { transform: scale(1.05); }
+  .card.selected {
+    border-color: #C9A96E;
+    box-shadow: 0 0 0 4px rgba(201, 169, 110, 0.3);
+  }
+  .card .badge-num {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(248, 245, 240, 0.9);
+    color: #C9A96E;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+  }
+  .card .check {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    background: #C9A96E;
+    color: #fff;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .card.selected .check { display: flex; }
+  .label-tag {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    background: rgba(248, 245, 240, 0.9);
+    color: #4A4A4A;
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+  .actions {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    padding: 16px 24px;
+    border: 1px solid #C9A96E;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 100;
+  }
+  .actions .info { font-size: 14px; color: #2C2C2C; }
+  .actions .info b { color: #C9A96E; }
+  .btn {
+    padding: 10px 24px;
+    background: #C9A96E;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: 2px;
+    transition: background 0.3s;
+  }
+  .btn:hover { background: #B8956D; }
+  .btn:disabled { background: #ccc; cursor: not-allowed; }
+  .hint {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 13px;
+    color: #6B6B6B;
+    line-height: 1.8;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">SELECTION</div>
+      <h1>选 择 主 合 照</h1>
+      <p>请从以下照片中点击选择 <b style="color:#C9A96E">1 张</b> 作为请柬"诚挚邀请"页的主合照</p>
+    </div>
+
+    <div class="section-title">大相册（14张精修）</div>
+    <div class="grid" id="big-album"></div>
+
+    <div class="section-title">小相册（11张精修）</div>
+    <div class="grid" id="small-album"></div>
+
+    <div class="hint">
+      提示：选好后点击下方"确认选择"按钮，我会自动处理其他位置<br>
+      如需查看大图，请直接点击照片用系统预览打开原图
+    </div>
+  </div>
+
+  <div class="actions">
+    <div class="info">已选：<b id="selected-count">0</b> / 1</div>
+    <button class="btn" id="confirm-btn" disabled>确认选择</button>
+  </div>
+
+<script>
+const bigAlbum = [
+  "大-大相册1.jpg","大-大相册2.jpg","大-大相册3.jpg","大-大相册4.jpg","大-大相册5.jpg",
+  "大-大相册6.jpg","大-大相册7.jpg","大-大相册8.jpg","大-大相册9.jpg","大-大相册10.jpg",
+  "大-大相册11.jpg","大-大相册12.jpg","大-大相册13.jpg","大-大相册14.jpg"
+];
+const smallAlbum = [
+  "小-小相册1.jpg","小-小相册2.jpg","小-小相册3.jpg","小-小相册4.jpg","小-小相册5.jpg",
+  "小-小相册6.jpg","小-小相册7.jpg","小-小相册8.jpg","小-小相册9.jpg","小-小相册10.jpg",
+  "小-小相册11.jpg"
+];
+
+let selected = null;
+
+function renderGrid(id, photos, label) {
+  const container = document.getElementById(id);
+  photos.forEach((photo, index) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.path = photo;
+    card.dataset.label = label;
+    card.innerHTML = `
+      <img src="assets/_select/${photo}" loading="lazy" alt="${label} ${index+1}" onclick="window.open('assets/_select/${photo}')" />
+      <span class="badge-num">${label} ${index+1}</span>
+      <span class="label-tag">${label}</span>
+      <span class="check">✓</span>
+    `;
+    card.addEventListener('click', (e) => {
+      if (e.target.tagName === 'IMG') return;
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selected = photo;
+      document.getElementById('selected-count').textContent = '1';
+      document.getElementById('confirm-btn').disabled = false;
+    });
+    container.appendChild(card);
+  });
+}
+
+renderGrid('big-album', bigAlbum, '大相册');
+renderGrid('small-album', smallAlbum, '小相册');
+
+document.getElementById('confirm-btn').addEventListener('click', () => {
+  if (!selected) return;
+  alert('已选择：' + selected + '\n\n请回到对话告诉我你的选择，我会继续处理其他位置和视频压缩');
+});
+</script>
+</body>
+</html>
